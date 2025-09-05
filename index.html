@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>测试邮件发送</title>
+  <style>
+    /* 极简样式，能看就行 */
+    .box { width: 300px; margin: 50px auto; }
+    input, button { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+    #msg { margin-top: 10px; color: green; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>发送测试邮件</h3>
+    <!-- 输入收件邮箱 -->
+    <input type="email" id="toEmail" placeholder="请输入收件邮箱" required>
+    <!-- 发送按钮 -->
+    <button onclick="sendEmail()">发送测试邮件</button>
+    <!-- 结果提示 -->
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    // 替换为你的 Workers 域名（后续创建后填这里！）
+    const WORKER_URL = "https://send-test-email.你的Cloudflare用户名.workers.dev";
+
+    async function sendEmail() {
+      const toEmail = document.getElementById("toEmail").value;
+      const msg = document.getElementById("msg");
+      
+      if (!toEmail) {
+        msg.style.color = "red";
+        msg.textContent = "请输入收件邮箱！";
+        return;
+      }
+
+      try {
+        msg.textContent = "发送中...";
+        // 调用 Workers 后端发送邮件
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ toEmail: toEmail })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          msg.style.color = "green";
+          msg.textContent = "发送成功！去收件箱查收～";
+        } else {
+          msg.style.color = "red";
+          msg.textContent = "失败：" + (data.msg || "未知错误");
+        }
+      } catch (err) {
+        msg.style.color = "red";
+        msg.textContent = "网络错误，请重试！";
+      }
+    }
+  </script>
+</body>
+</html>
